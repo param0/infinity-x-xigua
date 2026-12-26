@@ -1,0 +1,113 @@
+diff --git a/packages/SystemUI/res/layout/status_bar.xml b/packages/SystemUI/res/layout/status_bar.xml
+index dc6b09f20..ce2365ec5 100644
+--- a/packages/SystemUI/res/layout/status_bar.xml
++++ b/packages/SystemUI/res/layout/status_bar.xml
+@@ -205,8 +205,10 @@
+         </FrameLayout>
+     </LinearLayout>
+ 
++    <!-- Часы вынесены из centered_area: туда StatusBarRoot.kt кладёт
++         ComposeView на всю ширину, и gravity="center" перестаёт работать. -->
+     <com.android.keyguard.AlphaOptimizedLinearLayout
+-        android:id="@+id/centered_area"
++        android:id="@+id/clock_center_area"
+         android:gravity="center"
+         android:orientation="horizontal"
+         android:layout_width="match_parent"
+@@ -230,6 +232,17 @@
+ 
+     </com.android.keyguard.AlphaOptimizedLinearLayout>
+ 
++    <com.android.keyguard.AlphaOptimizedLinearLayout
++        android:id="@+id/centered_area"
++        android:gravity="center"
++        android:orientation="horizontal"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:paddingTop="@dimen/status_bar_padding_top"
++        android:clipChildren="false"
++        android:clipToPadding="false"
++        />
++
+     <com.android.systemui.infinity.batterybar.BatteryBarController
+         android:id="@+id/battery_bar"
+         android:layout_width="match_parent"
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
+index 3cb8771cf..a39d0c0fe 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
+@@ -108,6 +108,9 @@ public class NavigationBarControllerImpl implements
+     /** A displayId - nav bar maps. */
+     @VisibleForTesting
+     SparseArray<NavigationBar> mNavigationBars = new SparseArray<>();
++    private final android.util.SparseIntArray mNavBarRetries = new android.util.SparseIntArray();
++    private static final int NAV_BAR_MAX_RETRIES = 20;
++    private static final long NAV_BAR_RETRY_DELAY_MS = 500;
+ 
+     /** Local cache for {@link IWindowManager#hasNavigationBar(int)}. */
+     private SparseBooleanArray mHasNavBarOrTaskbar = new SparseBooleanArray();
+@@ -412,6 +415,11 @@ public class NavigationBarControllerImpl implements
+         final int displayId = display.getDisplayId();
+         final boolean isOnDefaultDisplay = displayId == mDisplayTracker.getDefaultDisplayId();
+ 
++        // Панель для этого дисплея уже есть — второй раз создавать нельзя.
++        if (mNavigationBars.get(displayId) != null) {
++            return;
++        }
++
+         if (!canCreateNavBarOrTaskBar(displayId)) {
+             return;
+         }
+@@ -436,7 +444,26 @@ public class NavigationBarControllerImpl implements
+         NavigationBarComponent component = mNavigationBarComponentFactory.create(
+                 context, savedState);
+         NavigationBar navBar = component.getNavigationBar();
+-        navBar.init();
++        try {
++            navBar.init();
++        } catch (android.view.WindowManager.BadTokenException e) {
++            // Окно уже занято предыдущим экземпляром SystemUI. Раньше это
++            // исключение убивало SystemUI целиком; теперь ждём и пробуем снова.
++            final int tries = mNavBarRetries.get(displayId) + 1;
++            mNavBarRetries.put(displayId, tries);
++            navBar.destroyView();
++            if (tries <= NAV_BAR_MAX_RETRIES) {
++                Log.w(TAG, "Окно навигационной панели занято, попытка " + tries
++                        + " из " + NAV_BAR_MAX_RETRIES, e);
++                mContext.getMainThreadHandler().postDelayed(
++                        () -> createNavigationBar(display, savedState, result),
++                        NAV_BAR_RETRY_DELAY_MS);
++            } else {
++                Log.e(TAG, "Навигационная панель так и не создалась", e);
++            }
++            return;
++        }
++        mNavBarRetries.delete(displayId);
+         mNavigationBars.put(displayId, navBar);
+ 
+         navBar.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+index e7b859811..fdf61bcfe 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+@@ -516,6 +516,20 @@ public class PhoneStatusBarView extends FrameLayout implements Callbacks {
+                 winRotation == Surface.ROTATION_0 ? -insets.left : 0;
+         centeredAreaParams.rightMargin =
+                 winRotation == Surface.ROTATION_0 ? -insets.right : 0;
++
++        View clockCenterArea = findViewById(R.id.clock_center_area);
++        if (clockCenterArea != null) {
++            if (clockCenterArea instanceof ViewGroup) {
++                ((ViewGroup) clockCenterArea).setClipToPadding(false);
++                ((ViewGroup) clockCenterArea).setClipChildren(false);
++            }
++            LayoutParams clockCenterAreaParams =
++                    (LayoutParams) clockCenterArea.getLayoutParams();
++            clockCenterAreaParams.leftMargin =
++                    winRotation == Surface.ROTATION_0 ? -insets.left : 0;
++            clockCenterAreaParams.rightMargin =
++                    winRotation == Surface.ROTATION_0 ? -insets.right : 0;
++        }
+     }
+ 
+     interface HasCornerCutoutFetcher {
