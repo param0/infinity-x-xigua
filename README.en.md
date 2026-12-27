@@ -23,9 +23,6 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 
 ---
 
-> [!WARNING]
-> This build is **unofficial** and not supported by the Project Infinity X team. The previous build (2026-12-27) boots and runs on a PJA110; **this one, with new fixes, has not been tested on a phone yet**. Back up your data; whoever flashes it owns the consequences.
-
 ### Current Release Summary
 
 | Field | Value |
