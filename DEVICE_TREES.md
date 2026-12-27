@@ -22,4 +22,4 @@
 - Без root: уберите `vendor/bakasu.config` из `BoardConfigCommon.mk`, а ядро возьмите у crDroid.
 - Правки самой Infinity X (SystemUI, Settings, Launcher3) лежат отдельно в [`patches/device-fixes.py`](patches/device-fixes.py).
 - Этими деревьями собрана Infinity X. Через этот манифест другие прошивки ещё никто не собирал.
-- Разблокировка отпечатком с погашенного экрана пока не работает.
+- Разблокировка отпечатком с погашенного экрана включена по умолчанию (`config_screen_off_udfps_default_on` в оверлее xigua).
