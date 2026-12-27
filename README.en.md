@@ -83,13 +83,11 @@ adb reboot sideload-auto-reboot
 adb sideload Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip
 ```
 
-**Windows (PowerShell)**, rejoin and checksum:
+**Windows (PowerShell or cmd)**, rejoin and checksum:
 
 ```powershell
-cmd /c copy /b Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-00 ^
-  + Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-01 ^
-  Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip
-Get-FileHash Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip -Algorithm SHA256
+cmd /c "copy /b Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-00+Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-01 Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip"
+certutil -hashfile Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip SHA256
 ```
 
 Expected SHA-256 of the rejoined archive: `4ba5819cfb5c500ead92cd32ab328e3990d2c11a7de775578e24260d2b624b7a`.
