@@ -1,11 +1,11 @@
 #!/bin/bash
 # Project Infinity X 17 (Android 17) для OnePlus Ace 2 Pro (PJA110 / xigua)
 #
-# Запуск с хоста:  bash build-infinity-xigua.sh
+# Запуск с хоста:  bash ~/build-infinity-xigua.sh
 # Скрипт сам зайдёт в distrobox-контейнер "rom" и продолжит уже внутри него.
-# Структура — как у build-infinity-cerro.sh (github.com/param0/infinity-x-cerro).
+# Структура — как у ~/build-infinity-cerro.sh.
 #
-# ВСЁ лежит на втором диске (точка монтирования ~/romdisk, меняется через ROM_DISK):
+# ВСЁ лежит на втором диске (Kingston 960 ГБ, метка romdisk, ~/romdisk):
 # исходники, out/ и ccache. Дерево nubia (~/infinity) НЕ меняется и не
 # удаляется: из него один раз копируется .repo, чтобы не качать PIX заново.
 #
@@ -18,8 +18,8 @@
 #     TheMuppets lineage-24.0 (так прописано в crdroid.dependencies).
 #
 # Полезные переопределения:
-#   NO_SYNC=1    bash build-infinity-xigua.sh   # пропустить синк, сразу собирать
-#   SYNC_ONLY=1  bash build-infinity-xigua.sh   # только исходники и правки
+#   NO_SYNC=1    bash ~/build-infinity-xigua.sh   # пропустить синк, сразу собирать
+#   SYNC_ONLY=1  bash ~/build-infinity-xigua.sh   # только исходники и правки
 #   WIPE_OUT=1   ...                              # снести out/ целиком
 #   INSTALLCLEAN=1 ...                            # почистить только staging-образы
 #   SYNC_THREADS=1 ...                            # если плохой канал
@@ -59,7 +59,6 @@ if [ -z "$CONTAINER_ID" ]; then
 fi
 
 set -e
-SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 
 # ==========================================
 WORK_DIR="${WORK_DIR:-$ROM_DISK/infinity-xigua}"
@@ -88,7 +87,7 @@ BUILD_TARGET="${BUILD_TARGET:-bacon}"
 # Патч уже слит с этим деревом ядра, откуда он — написано в его заголовке.
 SUSFS="${SUSFS:-1}"
 [ "$BAKASU" = "1" ] || SUSFS=0
-SUSFS_PATCH="${SUSFS_PATCH:-$SCRIPT_DIR/patches/0004-kernel_susfs-v2.4.0.patch}"
+SUSFS_PATCH="${SUSFS_PATCH:-$HOME/infinity-xigua-patches/susfs-v2.4.0-sm8550-5.15.patch}"
 
 # About phone в интерфейсе PIX
 MARKETNAME="OnePlus Ace 2 Pro"
@@ -313,16 +312,26 @@ if [ -f "$ACC_BP" ] && grep -q 'accessories-support-ndk-defaults' "$ACC_BP" && \
     echo "   hardware/oplus: сервис accessories отключён"
 fi
 
-# 5) общие исправления SystemUI: часы по центру и панель навигации. Если PIX
-#    поменял эти файлы, правка пропускается, а сборка идёт дальше.
-SUI_PATCH="$SCRIPT_DIR/patches/0003-frameworks_base_SystemUI.patch"
-if git -C frameworks/base apply -R --check "$SUI_PATCH" 2>/dev/null; then
-    echo "   SystemUI:   правки уже на месте"
-elif git -C frameworks/base apply "$SUI_PATCH"; then
-    echo "   SystemUI:   часы по центру и панель навигации исправлены"
-else
-    echo "!! SystemUI: код PIX изменился, правки пропущены"
-fi
+# 5) общие исправления SystemUI из сборки cerro: часы по центру (шаг 9) и
+#    панель навигации (шаг 12). Берутся прямо из её скрипта, чтобы не держать
+#    две копии. Если PIX поменял эти файлы, правка пропускается, а сборка идёт.
+CERRO_SCRIPT="${CERRO_SCRIPT:-$HOME/build-infinity-cerro.sh}"
+SUI="packages/SystemUI"
+apply_cerro_fix() {   # метка heredoc, описание, затрагиваемые файлы
+    local tag="$1" what="$2"; shift 2
+    local code
+    code="$(sed -n "/<<'$tag'\$/,/^$tag\$/p" "$CERRO_SCRIPT" 2>/dev/null | sed '1d;$d')"
+    if [ -z "$code" ]; then echo "   SystemUI: $what — правка не найдена, пропускаю"; return 0; fi
+    if ! python3 -c "$code" "$WORK_DIR"; then
+        echo "!! SystemUI: $what — код PIX изменился, правка пропущена"
+        git -C frameworks/base checkout -- "$@"
+    fi
+}
+apply_cerro_fix CLOCKPY "часы по центру" \
+    "$SUI/res/layout/status_bar.xml" \
+    "$SUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java"
+apply_cerro_fix NAVPY "панель навигации" \
+    "$SUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java"
 
 # 6) BakaSU в ядре. То же, что делает kernel/setup.sh из BakaSU, но с
 #    фиксированной версией. Клон полный, не --depth=1: Kbuild считает номер
@@ -358,8 +367,21 @@ if [ "$BAKASU" = "1" ]; then
     # способы перехвата взаимоисключающие: у SUSFS свой, встроенный патчем
     KSU_HOOK=CONFIG_KSU_TRACEPOINT_HOOK
     [ "$SUSFS" = "1" ] && KSU_HOOK=CONFIG_KSU_SUSFS
+    KSU_NAME=-BakaSU; [ "$SUSFS" = "1" ] && KSU_NAME=-BakaSU-SUSFS
+    # имя ядра без хэша и -dirty; BBR по умолчанию. BIC, Westwood и H-TCP при
+    # TCP_CONG_ADVANCED включаются модулями сами, они не нужны
     KSU_WANT="CONFIG_KSU=y
-$KSU_HOOK=y"
+$KSU_HOOK=y
+CONFIG_LOCALVERSION=\"$KSU_NAME\"
+# CONFIG_LOCALVERSION_AUTO is not set
+CONFIG_TCP_CONG_ADVANCED=y
+CONFIG_TCP_CONG_BBR=y
+CONFIG_NET_SCH_FQ=y
+CONFIG_DEFAULT_BBR=y
+CONFIG_DEFAULT_TCP_CONG=\"bbr\"
+# CONFIG_TCP_CONG_BIC is not set
+# CONFIG_TCP_CONG_WESTWOOD is not set
+# CONFIG_TCP_CONG_HTCP is not set"
     # не трогаем mtime без нужды: от него зависит пересборка ядра
     [ "$(cat "$KSU_CFG" 2>/dev/null)" = "$KSU_WANT" ] || echo "$KSU_WANT" > "$KSU_CFG"
     grep -q 'vendor/bakasu.config' "$CDT/BoardConfigCommon.mk" || \
@@ -401,7 +423,7 @@ if [ -s "$ACC_TE" ] && ! grep -rqs 'type hal_lineage_accessories_default,' devic
 fi
 
 # 8) правки по отзывам с телефона: вырез, часы, рычажок, частота, блюр, отпечаток
-DEVICE_FIXES="${DEVICE_FIXES:-$SCRIPT_DIR/patches/device-fixes.py}"
+DEVICE_FIXES="${DEVICE_FIXES:-$HOME/infinity-xigua-patches/device-fixes.py}"
 python3 "$DEVICE_FIXES" "$WORK_DIR" || echo "!! часть правок по отзывам не легла, см. выше"
 
 echo "   продукт:    $DT/$PRODUCT.mk"
