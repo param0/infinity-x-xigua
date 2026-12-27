@@ -400,6 +400,10 @@ if [ -s "$ACC_TE" ] && ! grep -rqs 'type hal_lineage_accessories_default,' devic
     sed -i '/hal_lineage_accessories_default_exec/d' "${ACC_TE%/*}/file_contexts"
 fi
 
+# 8) правки по отзывам с телефона: вырез, часы, рычажок, частота, блюр, отпечаток
+DEVICE_FIXES="${DEVICE_FIXES:-$SCRIPT_DIR/patches/device-fixes.py}"
+python3 "$DEVICE_FIXES" "$WORK_DIR" || echo "!! часть правок по отзывам не легла, см. выше"
+
 echo "   продукт:    $DT/$PRODUCT.mk"
 echo "   мейнтейнер: $MAINTAINER, GApps: $WITH_GAPPS"
 

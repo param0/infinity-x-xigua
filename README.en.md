@@ -34,7 +34,7 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 | **Android** | 17 (`CP2A.260605.016`), SDK 37 |
 | **Security Patch** | `2026-12-01` |
 | **Variant** | `GAPPS` · `UNOFFICIAL` · `userdebug` |
-| **Kernel** | `%s` |
+| **Kernel** | `5.15.227-gf16ccb99ccbb-dirty` |
 | **Root** | BakaSU v1.0.0 (35341) + SUSFS v2.4.0 |
 | **Firmware in the OTA** | ColorOS 16.0.5.702 (CN) |
 | **Device Trees** | `crdroidandroid` (branch `17.0`) |
