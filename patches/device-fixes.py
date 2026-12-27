@@ -125,4 +125,37 @@ fix('frameworks/base/packages/SystemUI/src/com/android/systemui/biometrics/Udfps
         }
     }
 ''', 'fun listenForVisibility'))
+# Чип Iris показан ядром как второй встроенный экран. Android зеркалил на него каждый кадр:
+# двойная работа на 120 Гц и мигание HBM (первый экран включал, второй тут же выключал).
+fix('hardware/qcom-caf/sm8550/display/composer/hwc_session.cpp', 'HWC: второй канал Iris не выдаётся за экран',
+    ('''    if (info.is_primary || info.display_type != kBuiltIn) {
+      continue;
+    }
+
+    for (auto &map_info : map_info_builtin_) {
+''', '''    if (info.is_primary || info.display_type != kBuiltIn) {
+      continue;
+    }
+
+#ifdef SUPPORTS_PXLW_IRIS7
+    // The secondary DSI is the second input of the Iris chip, not a real screen.
+    DLOGI("Skip Iris secondary channel, sdm id = %d", info.display_id);
+    continue;
+#endif
+
+    for (auto &map_info : map_info_builtin_) {
+''', 'Skip Iris secondary channel'))
+fix('kernel/oneplus/sm8550-modules/qcom/opensource/display-drivers/oplus/oplus_onscreenfingerprint.c',
+    'ядро: второй канал Iris не управляет HBM',
+    ('''	OPLUS_OFP_TRACE_BEGIN("oplus_ofp_hbm_handle");
+''', '''#if defined(CONFIG_PXLW_IRIS)
+	/* its HBM_ENABLE property is always 0 and would switch hbm off right after the primary panel */
+	if (iris_is_chip_supported() && display->display_type && (!strcmp(display->display_type, "secondary"))) {
+		OFP_DEBUG("no need to handle hbm for iris chip\\n");
+		return 0;
+	}
+#endif /* CONFIG_PXLW_IRIS */
+
+	OPLUS_OFP_TRACE_BEGIN("oplus_ofp_hbm_handle");
+''', 'no need to handle hbm for iris chip'))
 sys.exit(bad)
