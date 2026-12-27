@@ -24,7 +24,7 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 ---
 
 > [!WARNING]
-> This build is **unofficial** and not supported by the Project Infinity X team. The first build (2026-12-26) boots and runs on a PJA110; **this one, with fixes, has not been tested on a phone yet**. Back up your data; whoever flashes it owns the consequences.
+> This build is **unofficial** and not supported by the Project Infinity X team. The previous build (2026-12-27) boots and runs on a PJA110; **this one, with new fixes, has not been tested on a phone yet**. Back up your data; whoever flashes it owns the consequences.
 
 ### Current Release Summary
 
@@ -34,7 +34,7 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 | **Android** | 17 (`CP2A.260605.016`), SDK 37 |
 | **Security Patch** | `2026-12-01` |
 | **Variant** | `GAPPS` · `UNOFFICIAL` · `userdebug` |
-| **Kernel** | `5.15.227-gf16ccb99ccbb-dirty` |
+| **Kernel** | `5.15.227-BakaSU-SUSFS` |
 | **Root** | BakaSU v1.0.0 (35341) + SUSFS v2.4.0 |
 | **Firmware in the OTA** | ColorOS 16.0.5.702 (CN) |
 | **Device Trees** | `crdroidandroid` (branch `17.0`) |
@@ -84,7 +84,7 @@ cmd /c "copy /b Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip.par
 certutil -hashfile Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip SHA256
 ```
 
-Expected SHA-256 of the rejoined archive: `93a3b3309f5041a9f7c779da9c5d8785b9c13ed8af58a837e6a8bd47b7d2acd1`.
+Expected SHA-256 of the rejoined archive: `0ba8187392175bf8b83f9712bb9f6d16c04846b1cd50ed056863a1f6cd850ef7`.
 
 If the phone lands in the recovery menu, choose **Apply update → Apply from ADB** and repeat `adb sideload`. A pause at 47% in the `adb` console is normal.
 
