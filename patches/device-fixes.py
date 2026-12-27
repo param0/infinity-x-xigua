@@ -174,4 +174,8 @@ fix('packages/apps/Launcher3/src/com/android/launcher3/graphics/GridCustomizatio
                         !values.getAsBoolean(BOOLEAN_VALUE)
                 );
 ''', '!values.getAsBoolean(BOOLEAN_VALUE)'))
+# Разблокировка отпечатком с погашенного экрана есть, но по умолчанию выключена.
+fix(fw, 'отпечаток с погашенного экрана включён по умолчанию',
+    ('name="config_screen_off_udfps_default_on">false<', 'name="config_screen_off_udfps_default_on">true<',
+     'name="config_screen_off_udfps_default_on">true<'))
 sys.exit(bad)
