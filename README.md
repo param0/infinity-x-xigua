@@ -24,13 +24,13 @@
 ---
 
 > [!WARNING]
-> Сборка **неофициальная**, команда Project Infinity X её не поддерживает. **На телефоне она ещё не проверялась**: подтверждено только то, что она собирается и что BakaSU и SUSFS есть в ядре. Сделайте резервную копию; ответственность за прошивку лежит на вас.
+> Сборка **неофициальная**, команда Project Infinity X её не поддерживает. Первая сборка (26.12.2026) на PJA110 загружается и работает; **эта, с исправлениями, на телефоне ещё не проверялась**. Сделайте резервную копию; ответственность за прошивку лежит на вас.
 
 ### Сводка актуального релиза
 
 | Параметр | Значение |
 | :--- | :--- |
-| **Версия** | `Project_Infinity-X-4.3-xigua-26.12.2026` |
+| **Версия** | `Project_Infinity-X-4.3-xigua-27.12.2026` |
 | **Android** | 17 (`CP2A.260605.016`), SDK 37 |
 | **Патч безопасности** | `2026-12-01` |
 | **Вариант** | `GAPPS` · `UNOFFICIAL` · `userdebug` |
@@ -70,21 +70,21 @@ bash flash-ota.sh
 **Вручную (Linux / macOS):**
 
 ```bash
-cat Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-* \
-  > Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip
+cat Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip.part-* \
+  > Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip
 sha256sum --ignore-missing -c SHA256SUMS
 adb reboot sideload-auto-reboot
-adb sideload Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip
+adb sideload Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip
 ```
 
-**Windows (PowerShell или cmd)**, склейка и сумма:
+**Windows (PowerShell)**, склейка и сумма:
 
 ```powershell
-cmd /c "copy /b Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-00+Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-01 Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip"
-certutil -hashfile Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip SHA256
+cmd /c "copy /b Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip.part-00+Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip.part-01 Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip"
+certutil -hashfile Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip SHA256
 ```
 
-Ожидаемый SHA-256 склеенного архива: `4ba5819cfb5c500ead92cd32ab328e3990d2c11a7de775578e24260d2b624b7a`.
+Ожидаемый SHA-256 склеенного архива: `93a3b3309f5041a9f7c779da9c5d8785b9c13ed8af58a837e6a8bd47b7d2acd1`.
 
 Если телефон вышел в меню recovery, выберите **Apply update → Apply from ADB** и повторите `adb sideload`. Пауза на 47 % в консоли `adb` — это нормально.
 
@@ -150,6 +150,7 @@ certutil -hashfile Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip 
 | `0003-frameworks_base_SystemUI.patch` | часы по центру, навигационная панель |
 | `0004-kernel_susfs-v2.4.0.patch` | SUSFS v2.4.0, слитый с ядром crDroid 5.15.227 |
 | `0005-hardware_oplus.patch` | типы sepolicy, которых нет в PIX |
+| `device-fixes.py` | правки по отзывам: вырез, часы, рычажок, частота экрана, блюр, отпечаток |
 
 Код BakaSU скрипт клонирует сам на теге `v1.0.0`.
 

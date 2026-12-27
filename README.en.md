@@ -24,13 +24,13 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 ---
 
 > [!WARNING]
-> This build is **unofficial** and not supported by the Project Infinity X team. **It has not been tested on a phone yet**: all that is confirmed is that it builds and that BakaSU and SUSFS are present in the kernel. Back up your data; whoever flashes it owns the consequences.
+> This build is **unofficial** and not supported by the Project Infinity X team. The first build (2026-12-26) boots and runs on a PJA110; **this one, with fixes, has not been tested on a phone yet**. Back up your data; whoever flashes it owns the consequences.
 
 ### Current Release Summary
 
 | Field | Value |
 | :--- | :--- |
-| **Version** | `Project_Infinity-X-4.3-xigua-26.12.2026` |
+| **Version** | `Project_Infinity-X-4.3-xigua-27.12.2026` |
 | **Android** | 17 (`CP2A.260605.016`), SDK 37 |
 | **Security Patch** | `2026-12-01` |
 | **Variant** | `GAPPS` · `UNOFFICIAL` · `userdebug` |
@@ -70,21 +70,21 @@ bash flash-ota.sh
 **Manual (Linux / macOS):**
 
 ```bash
-cat Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-* \
-  > Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip
+cat Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip.part-* \
+  > Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip
 sha256sum --ignore-missing -c SHA256SUMS
 adb reboot sideload-auto-reboot
-adb sideload Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip
+adb sideload Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip
 ```
 
-**Windows (PowerShell or cmd)**, rejoin and checksum:
+**Windows (PowerShell)**, rejoin and checksum:
 
 ```powershell
-cmd /c "copy /b Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-00+Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip.part-01 Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip"
-certutil -hashfile Project_Infinity-X-4.3-xigua-26.12.2026-GAPPS-UNOFFICIAL.zip SHA256
+cmd /c "copy /b Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip.part-00+Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip.part-01 Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip"
+certutil -hashfile Project_Infinity-X-4.3-xigua-27.12.2026-GAPPS-UNOFFICIAL.zip SHA256
 ```
 
-Expected SHA-256 of the rejoined archive: `4ba5819cfb5c500ead92cd32ab328e3990d2c11a7de775578e24260d2b624b7a`.
+Expected SHA-256 of the rejoined archive: `93a3b3309f5041a9f7c779da9c5d8785b9c13ed8af58a837e6a8bd47b7d2acd1`.
 
 If the phone lands in the recovery menu, choose **Apply update → Apply from ADB** and repeat `adb sideload`. A pause at 47% in the `adb` console is normal.
 
@@ -150,6 +150,7 @@ Fixes 4 and 5 come from the [nubia Z60 Ultra build](https://github.com/param0/in
 | `0003-frameworks_base_SystemUI.patch` | centred clock, navigation bar |
 | `0004-kernel_susfs-v2.4.0.patch` | SUSFS v2.4.0 merged with the crDroid 5.15.227 kernel |
 | `0005-hardware_oplus.patch` | sepolicy types missing from PIX |
+| `device-fixes.py` | fixes from user feedback: cutout, clock, alert slider, refresh rate, blur, fingerprint |
 
 The script clones BakaSU itself at tag `v1.0.0`.
 
