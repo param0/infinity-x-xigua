@@ -33,8 +33,8 @@ fix(fw, 'вырез камеры: кружок не рисуется, конту
      'name="config_fillMainBuiltInDisplayCutout">false<'))
 
 # Часы у самого края попадали на скругление экрана; справа значки отступают примерно так же.
-fix(X + 'overlay/OPlusSystemUIResTarget/res/values/dimens.xml', 'строка состояния: левый отступ 80 px',
-    ('name="status_bar_padding_start">30px<', 'name="status_bar_padding_start">80px<', 'name="status_bar_padding_start">80px<'))
+fix(X + 'overlay/OPlusSystemUIResTarget/res/values/dimens.xml', 'строка состояния: левый отступ 92 px',
+    ('name="status_bar_padding_start">30px<', 'name="status_bar_padding_start">92px<', 'name="status_bar_padding_start">92px<'))
 
 # Рычажок у Ace 2 Pro слева.
 fix(X + 'overlay/KeyHandlerResTarget/res/values/config.xml', 'рычажок: окно слева',
@@ -158,4 +158,20 @@ fix('kernel/oneplus/sm8550-modules/qcom/opensource/display-drivers/oplus/oplus_o
 
 	OPLUS_OFP_TRACE_BEGIN("oplus_ofp_hbm_handle");
 ''', 'no need to handle hbm for iris chip'))
+# «Показывать названия приложений» в «Обои и стиль» пишет ключ, который учитывает только
+# responsive-сетка, а в PIX все сетки телефона обычные. Переключатель ведёт на рабочую настройку.
+fix('packages/apps/Launcher3/src/com/android/launcher3/graphics/GridCustomizationsProxy.java',
+    'лаунчер: переключатель названий приложений работает',
+    ('''                        mPrefs.get(LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN);
+''', '''                        !mPrefs.get(LauncherPrefs.SHOW_DESKTOP_LABELS);
+''', '!mPrefs.get(LauncherPrefs.SHOW_DESKTOP_LABELS)'),
+    ('''                mPrefs.put(
+                        LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN,
+                        values.getAsBoolean(BOOLEAN_VALUE)
+                );
+''', '''                mPrefs.put(
+                        LauncherPrefs.SHOW_DESKTOP_LABELS,
+                        !values.getAsBoolean(BOOLEAN_VALUE)
+                );
+''', '!values.getAsBoolean(BOOLEAN_VALUE)'))
 sys.exit(bad)
