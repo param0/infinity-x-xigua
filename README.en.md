@@ -26,11 +26,6 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 > [!WARNING]
 > This build is **unofficial** and not supported by the Project Infinity X team. **It has not been tested on a phone yet**: all that is confirmed is that it builds and that BakaSU and SUSFS are present in the kernel. Back up your data; whoever flashes it owns the consequences.
 
-> [!CAUTION]
-> **Check anti-rollback (ARB) first.** Along with the system, the OTA writes low-level firmware — `xbl`, `abl`, `tz`, modem and other partitions — taken from **ColorOS 16.0.5.702 (CN)**. According to its signature metadata, its ARB index is **0**.
->
-> On some OnePlus phones, newer ColorOS versions raise this index irreversibly by blowing fuses in the SoC. If your phone is already at **1 or higher**, installing this build may **permanently brick it**. I have no confirmed list of affected ColorOS versions for the PJA110. **If you do not know your index, do not flash.**
-
 ### Current Release Summary
 
 | Field | Value |
@@ -41,7 +36,7 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 | **Variant** | `GAPPS` · `UNOFFICIAL` · `userdebug` |
 | **Kernel** | `%s` |
 | **Root** | BakaSU v1.0.0 (35341) + SUSFS v2.4.0 |
-| **Firmware in the OTA** | ColorOS 16.0.5.702 (CN), ARB 0 |
+| **Firmware in the OTA** | ColorOS 16.0.5.702 (CN) |
 | **Device Trees** | `crdroidandroid` (branch `17.0`) |
 | **Maintainer** | `sasha_paramonov` |
 
@@ -52,7 +47,6 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 You will need:
 
 - an unlocked bootloader, plus `adb` and `fastboot` on a PC;
-- ARB index 0 (see the warning above);
 - a recovery that supports `adb sideload` — `recovery.img` from this release will do.
 
 Coming from ColorOS or another ROM requires a wipe: in recovery choose **Factory reset → Format data**. This erases everything, internal storage included.
