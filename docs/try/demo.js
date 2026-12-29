@@ -1,0 +1,25 @@
+/* The try-out: the same interface with an invented phone. Nothing is downloaded or flashed. */
+"use strict";
+(() => {
+  let CFG, REL, st = { stage: "idle", pct: 0, log: [], step: "", step_en: "", error: "" }, timer = 0, plugged = false; setTimeout(() => { plugged = true; }, 1500);
+  const gb = n => (n / 1e9).toFixed(2), wantPart = a => new RegExp(CFG.part_re || "$^", "i").test(a.name), wantFile = a => new RegExp(CFG.file_re, "i").test(a.name);
+  function plan(o) {
+    const s = [], add = (sec, to, ru, en, lines = []) => s.push({ sec, to, ru, en, lines }), rel = REL.assets.filter(a => wantPart(a) || CFG.kind === "recovery" && wantFile(a)), files = o.files.length ? o.files : rel, dev = CFG.device, base = files[0]?.name.replace(/\.part[-_]?\d+$/i, "") || "";
+    if (!o.files.length && !o.local_path && o.mode !== "4" && o.mode !== "6" && o.mode !== "sync") files.forEach((f, i) => add(2.6, 8 + (i + 1) * 34 / files.length, n => `Скачиваю ${f.name}: ${gb(f.size * n)} из ${gb(f.size)} ГБ`, n => `Downloading ${f.name}: ${gb(f.size * n)} of ${gb(f.size)} GB`, [`GET ${f.name}`]));
+    if (files.length > 1) add(1.2, 48, "Склеиваю части в один архив", "Joining the parts into one archive", [`cat part-* > ${base}`]);
+    add(1.2, 54, "Проверяю SHA-256", "Checking SHA-256", files.map(f => `SHA-256 OK: ${f.name}`)); if (o.mode === "download_only") return add(.4, 100, "Файлы скачаны и проверены", "Files downloaded and verified"), s;
+    if (CFG.kind === "rom") { if (o.mode === "recovery_and_rom") add(1.6, 60, "Записываю recovery_a и recovery_b", "Writing recovery_a and recovery_b", ["fastboot flash recovery_a recovery.img", "OKAY [  2.114s]", "fastboot flash recovery_b recovery.img", "OKAY [  2.098s]"]); add(1.2, 63, "Перевожу телефон в ADB Sideload", "Switching the phone to ADB Sideload", ["adb reboot sideload-auto-reboot"]); add(6, 99, n => `Прошиваю через ADB Sideload: ${Math.round(n * 100)}%`, n => `Flashing over ADB Sideload: ${Math.round(n * 100)}%`, [`adb sideload ${base}`, "Verifying update package…", "Installing update to slot B…"]); add(.4, 100, o.mode === "clean" ? "Прошито. Теперь Format data в Recovery и перезагрузка." : "Прошито. Телефон можно перезагружать.", o.mode === "clean" ? "Flashed. Now Format data in Recovery, then reboot." : "Flashed. The phone can be rebooted."); }
+    else if (CFG.kind === "recovery") { add(1.2, 62, "Перевожу телефон в Fastboot", "Rebooting to Fastboot", ["adb reboot bootloader", `product: ${dev}`, "unlocked: yes"]); add(2.6, 96, o.mode === "boot" ? "Загружаю образ в память телефона" : "Записываю recovery_a и recovery_b", o.mode === "boot" ? "Booting the image from memory" : "Writing recovery_a and recovery_b", o.mode === "boot" ? ["fastboot boot recovery.img"] : ["fastboot flash recovery_a", "OKAY", "fastboot flash recovery_b", "OKAY"]); add(.4, 100, "Готово, телефон запускает Recovery", "Done, the phone is starting Recovery"); }
+    else { const arch = !["4", "6", "sync"].includes(o.mode); if (o.mode === "1") add(2.4, 62, "Сохраняю копию Android на компьютер", "Backing up Android to the computer", ["tar /data → android-data.tar"]); if (arch) { if (o.mode !== "5") add(1.6, 68, "Размечаю память", "Partitioning the storage", ["sgdisk: userdata, arch, esp"]); add(3.6, 88, "Разворачиваю Arch Linux ARM", "Unpacking Arch Linux ARM", ["mkfs.ext4 /dev/block/by-name/arch", "zstd -d | tar -x"]); } add(1.6, 98, o.mode === "6" ? "Возвращаю данные Android" : "Записываю UEFI и меню загрузки", o.mode === "6" ? "Restoring Android data" : "Writing UEFI and the boot menu", ["boot → boot-uefi-cerro.img"]); add(.4, 100, "Готово, телефон можно перезагружать", "Done, the phone can be rebooted"); }
+    return s;
+  }
+  window.BACK = {
+    kind: "demo", async config() { return CFG ||= await (await fetch("config.json")).json(); },
+    async release() { await this.config(); return REL ||= { tag: CFG.version, name: `${CFG.title_en} · ${CFG.version}`, assets: CFG.demo_assets || [] }; },
+    async phone() { return plugged ? { connected: true, mode: CFG.demo_mode, device: CFG.device, slot: "a", unlocked: true, ok_device: true } : { connected: false }; }, async state() { return { ...st }; }, async reset() { clearInterval(timer); st = { stage: "idle", pct: 0, log: [], step: "", step_en: "" }; },
+    async start(o) {
+      await this.release(); const p = plan(o); let i = 0, t = 0, from = 0, said = 0; const log = m => st.log.push(`[${new Date().toTimeString().slice(0, 8)}] ${m}`); st = { stage: "work", pct: 0, log: [], step: "", step_en: "", error: "" }; log("Try-out: the phone is invented, nothing is written"); clearInterval(timer);
+      timer = setInterval(() => { const s = p[i]; t += .1; const n = Math.min(1, t / s.sec), f = x => typeof x === "function" ? x(n) : x; st.step = f(s.ru); st.step_en = f(s.en); st.pct = Math.round(from + (s.to - from) * n); while (said < s.lines.length && n >= (said + .2) / s.lines.length) log(s.lines[said++]); if (n === 1) { from = s.to; t = 0; said = 0; if (++i === p.length) { clearInterval(timer); st.stage = "done"; log("Done"); } } }, 100);
+    }
+  };
+})();

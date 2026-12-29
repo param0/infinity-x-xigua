@@ -17,7 +17,7 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 
 [Русский](README.md) · **English**
 
-[Download Release](../../releases/latest) · [Installation](#installation) · [Root and SUSFS](#root-and-susfs) · [What Was Changed](#what-was-changed) · [Building](#building-from-source)
+[Download Release](../../releases/latest) · **[Flash from the browser](https://param0.github.io/infinity-x-xigua/flash/)** · [Installation](#installation) · [Root and SUSFS](#root-and-susfs) · [What Was Changed](#what-was-changed) · [Building](#building-from-source)
 
 </div>
 
@@ -40,6 +40,13 @@ Reproducible build script, patches, a kernel with BakaSU and SUSFS, and full OTA
 ---
 
 ## Installation
+
+The easy ways:
+
+- **[From the browser](https://param0.github.io/infinity-x-xigua/flash/)**: Chrome, Edge or Opera, phone in ADB Sideload. Pick the `part-*` files or an already joined archive; SHA-256 is checked before flashing.
+- **Auto-installer**: get the [repository archive](../../archive/refs/heads/main.zip), unpack it and run `install.cmd` (Windows), `./install.sh` (Linux) or `install.command` (macOS). It downloads the release, `adb` and `fastboot`, joins the parts and flashes.
+
+The manual steps are below.
 
 You will need:
 
